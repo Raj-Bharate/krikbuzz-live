@@ -29,6 +29,7 @@ function App() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [selectedMatch, setSelectedMatch] = useState(null);
+  const [demoBalls, setDemoBalls] = useState([]);
 
   useEffect(() => {
     const fetchMatches = async () => {
@@ -54,6 +55,28 @@ function App() {
 
     return () => clearInterval(interval);
   }, []);
+  useEffect(() => {
+  if (selectedMatch?.id !== "demo") {
+    setDemoBalls([]);
+    return;
+  }
+
+  const fetchDemoBalls = async () => {
+    try {
+      const response = await fetch("/api/matches/demo/balls");
+      const result = await response.json();
+      setDemoBalls(result.balls || []);
+    } catch (error) {
+      console.error("Demo balls error:", error);
+    }
+  };
+
+  fetchDemoBalls();
+
+  const interval = setInterval(fetchDemoBalls, 3000);
+
+  return () => clearInterval(interval);
+}, [selectedMatch]);
 
   const liveMatches = matches.filter(match => match.ms === "live");
   const upcomingMatches = matches.filter(match => match.ms === "fixture");
@@ -362,6 +385,31 @@ function App() {
           <strong>{selectedMatch.score2 || "Not started"}</strong>
         </div>
       </div>
+
+
+      {selectedMatch.id === "demo" && (
+  <div className="ball-feed">
+    <h3>🏏 Ball-by-Ball Commentary</h3>
+
+    {demoBalls.length === 0 ? (
+      <p>Waiting for the first delivery...</p>
+    ) : (
+      [...demoBalls].reverse().map((ball) => (
+        <div className="ball-item" key={ball.seq}>
+          <strong>
+            {ball.over}.{ball.ball}
+          </strong>
+          <span>
+            {ball.wicket
+              ? "WICKET"
+              : `${ball.runs} RUN${ball.runs === 1 ? "" : "S"}`}
+          </span>
+          <p>{ball.commentary}</p>
+        </div>
+      ))
+    )}
+  </div>
+)}
 
       {selectedMatch.ms === "result" && (
         <div className="match-result">
