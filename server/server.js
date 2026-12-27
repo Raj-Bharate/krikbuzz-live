@@ -93,10 +93,7 @@ app.get("/api/matches/demo/balls", (req, res) => {
 });
 
 app.get("/api/health", (req, res) => {
-  res.json({
-    success: true,
-    message: "Krikbuzz Live backend is running!"
-  });
+  res.json({ status: "ok" });
 });
 
 app.get("/api/matches", async (req, res) => {
