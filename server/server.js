@@ -5,7 +5,7 @@ import dotenv from "dotenv";
 dotenv.config();
 
 const app = express();
-const PORT = 5000;
+const PORT = process.env.PORT || 5000;
 
 app.use(express.json());
 
@@ -82,9 +82,6 @@ app.get("/api/matches", async (req, res) => {
   }
 });
 
-app.listen(PORT, () => {
-  console.log("--------------------------------");
-  console.log("🏏 KRIKBUZZ LIVE BACKEND");
-  console.log("--------------------------------");
-  console.log(`Server running at http://localhost:${PORT}`);
+app.listen(PORT, "0.0.0.0", () => {
+  console.log(`Krikbuzz Live running on port ${PORT}`);
 });
